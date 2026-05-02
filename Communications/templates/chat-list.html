@@ -1,0 +1,77 @@
+{% extends 'users-base.html' %}
+{% load static %}
+{% block title %}
+{% if selected_user %}
+Chat with {{ selected_user.fullname }}
+{% else %}
+Chat center
+{% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="dis-row gap-10 width-max chat-root">
+        <div class="max-full-width dis-col gap-10 chat-side-bar {% if selected_user or error_msg %}hide-chat-side{% endif %}">
+            <form id="chat-search-box" class="chat-search-box dis-row max-full-width gap-10">
+                <input type="text" name="q" id="search-bar" placeholder="Search here.."
+                       class="text-color secondary-background" autocomplete="off">
+                <button type="submit" id="search-button" class="secondary-background accent-two-bg text-color">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M11.5 21C16.7467 21 21 16.7467 21 11.5C21 6.25329 16.7467 2 11.5 2C6.25329 2 2 6.25329 2 11.5C2 16.7467 6.25329 21 11.5 21Z" stroke="#F2F2F2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <path d="M22 22L20 20" stroke="#F2F2F2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </button>
+            </form>
+            <div class="chat-users-list secondary-background card padding-10 dis-col gap-15" id="chat-users-list">
+                {% for interacted_user in interacted_users %}
+                <div id="chat-user-{{ interacted_user.user.username }}">
+                    {% include 'user-chat-data.html' with user=interacted_user.user unviewed=interacted_user.unviewed_messages %}
+                </div>
+                {% empty %}
+                    <div class="blank-page no-chats-available">No chats available..</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div id="msgs-section" class="msgs-section width-max dis-col position-rel gap-10{% if not selected_user and not error_msg %} hide-chat-side{% endif %}" data-own-username="{{ logged_user.username }}">
+            {% if selected_user %}
+            <div class="dis-row just-sb card secondary-background padding-10 align-center">
+                {% include 'chat-user-list.html' with user=selected_user %}
+                <div class="dis-row gap-10">
+                    <a href="?{% if is_important_view %}{% else %}important=true{% endif %}" 
+                       class="btn {% if is_important_view %}accent-one-bg{% else %}secondary-background{% endif %} text-color padding-5"
+                       title="Filter Important Messages">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <div id="typing-indicator" class="typing-indicator text-color padding-5 hide">
+                <span id="typing-user"></span> is typing...
+            </div>
+            <div class="chat-msg-section" id="message-body" data-username="{{ selected_user.username }}">
+                {% for message in messages %}
+                {% include 'chat-bubble.html' with message=message %}
+                {% empty %}
+                <div class="blank-page" id="no-chat">Send any messages..</div>
+                {% endfor %}
+            </div>
+            <form class="msg-input-area dis-row position-abs width-max gap-20" id="message-bar" data-username="{{ selected_user.username }}">
+                <input type="text" class="msger-input secondary-background card text-color"
+                       placeholder="Enter your message..." id="message-input" autocomplete="off">
+                <button type="submit" class="msger-send-btn accent-one-bg">Send</button>
+            </form>
+            {% elif error_msg %}
+                <div class="dis-col align-center justify-center width-max height-max gap-20">
+                    <h1 class="text-color">{{ error_msg }}</h1>
+                    <a href="/profile/{{ selected_user_username }}/" class="accent-one-bg card padding-10 border-radius-10">Go to Profile</a>
+                </div>
+            {% else %}
+            <div class="blank-page">Select any chat..</div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/chats.js' %}"></script>
+{% endblock %}

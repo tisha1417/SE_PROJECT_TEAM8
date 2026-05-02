@@ -1,0 +1,71 @@
+{% if not message.is_sender %}
+    <div class="msg left-msg {% if message.priority == 'important' %}important-msg{% endif %}" id="msg-{{ message.id }}" data-id="{{ message.id }}">
+        <div
+                class="msg-img"
+                style="background-image: url({{ message.sender.profile_picture }})"
+        ></div>
+
+        <div class="msg-bubble {% if message.priority == 'important' %}accent-one-bg{% else %}accent-three-bg{% endif %} position-rel">
+            <div class="msg-info">
+                <div class="msg-info-name">@{{ message.sender.username }}</div>
+                <div class="msg-info-time time" data-time="{{ message.timestamp }}">
+                    {% if message.time > now|date:"Y-m-d H:i:s" %}
+                        {{ message.time|date:"F jS, Y" }}
+                    {% else %}
+                        {{ message.time|timesince }} ago
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="msg-text">{{ message.text }}</div>
+            
+            <div class="msg-actions dis-row gap-5 position-abs" style="top: 5px; right: 5px;">
+                {% if message.suggest_pin %}
+                <span class="pin-suggestion" title="Suggested to pin!">💡</span>
+                {% endif %}
+                <button class="pin-btn {% if message.is_pinned %}pinned{% endif %}" data-id="{{ message.id }}">
+                    📌
+                </button>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="msg right-msg {% if message.priority == 'important' %}important-msg{% endif %}" id="msg-{{ message.id }}" data-id="{{ message.id }}">
+        <div
+                class="msg-img"
+                style="background-image: url({{ message.sender.profile_picture }})"
+        ></div>
+
+        <div class="msg-bubble secondary-background position-rel">
+            <div class="msg-info">
+                <div class="msg-info-name">You</div>
+                <div class="msg-info-time time" data-time="{{ message.timestamp }}">
+                    {% if message.time > now|date:"Y-m-d H:i:s" %}
+                        {{ message.time|date:"F jS, Y" }}
+                    {% else %}
+                        {{ message.time|timesince }} ago
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="msg-text">{{ message.text }}</div>
+
+            <div class="msg-status position-abs" style="bottom: 5px; right: 5px; font-size: 0.8em;">
+                {% if message.viewed %}
+                <span class="read-receipt">✓✓</span>
+                {% else %}
+                <span class="sent-receipt">✓</span>
+                {% endif %}
+            </div>
+
+            <div class="msg-actions dis-row gap-5 position-abs" style="top: 5px; right: 5px;">
+                {% if message.suggest_pin %}
+                <span class="pin-suggestion" title="Suggested to pin!">💡</span>
+                {% endif %}
+                <button class="pin-btn {% if message.is_pinned %}pinned{% endif %}" data-id="{{ message.id }}">
+                    📌
+                </button>
+            </div>
+        </div>
+    </div>
+{% endif %}
